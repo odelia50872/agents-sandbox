@@ -1,0 +1,20 @@
+---
+name: run-card
+description: Run one Trello card through the full flow (pm criteria → dev → qa → cto review → pm spec check → Done), then stop and summarize. Run by the ceo in the main session.
+argument-hint: <CARD-ID or card URL>
+disable-model-invocation: true
+---
+
+# /run-card
+
+Card: $ARGUMENTS
+
+Run as the ceo. Read **Project Config** in `CLAUDE.md`. Only you move the card; every move gets a `MOVED` comment. Any `BLOCKED` or decision → move to `Blocked`, present the question to the owner, stop.
+
+1. **Preconditions** — read the card. Verify: linked spec is `Status: Approved`; all `Depends on` cards are in `Done`; contract covers the scope; card names an Agent and a Branch. If not, stop and report what is missing.
+2. **Criteria** — if the card has no `Acceptance Criteria` checklist, delegate to `pm`. On `READY`, move the card to `Ready`.
+3. **Implementation** — move to `In Progress`, delegate to the agent named in the card. On `DONE`, move to `Code Review & Test`.
+4. **Verification** — delegate to `qa` and `cto` (review) in parallel.
+   - `FAIL` or `CHANGES REQUESTED` → move to `In Progress`, send the findings back to the dev, repeat from step 3. After 2 failed rounds, stop and ask the owner.
+5. **Spec check** — on `PASS` + `APPROVED`, delegate to `pm` for the end-of-card check. On `SPEC OK`, move to `Done`. On `SPEC GAP`, stop and ask the owner.
+6. **Stop** — summarize in the ceo REPORT format, including the branch and commits. Merging the branch into `main` and pushing need the owner's explicit approval.
