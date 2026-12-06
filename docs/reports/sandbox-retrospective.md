@@ -84,23 +84,23 @@ One change set, commit `96263a0` ("PROCESS: Require real command output in agent
 - qa posts FAIL, and the cto posts CHANGES REQUESTED, if a dev REPORT lacks that output.
 - Lint is reported as "not configured" until a lint command exists.
 
-No other agent file was changed. Branching from an unmerged dependency, worktrees for parallel devs, and the ADR/spec approval inconsistency remain undocumented or unresolved.
+Further agent file changes were made after this retrospective; see section 7.
 
 ## 5. Recommended improvements before using the network on a real project
 
 ### P1 - fix before real use
-1. **Make approval rules consistent.** Spec approval and ADR acceptance should follow one rule. Either the cto or pm may set the status when the ceo relays the owner's explicit instruction (quoting it in the file or the comment), or only the ceo or owner does. The current split caused a stall and a manual edit. This is a decision for the owner.
-2. **Enforce order: ADRs Accepted, then contract and cards.** Add it as an explicit precondition in the cto agent file ("do not write the contract or create cards while any ADR is Proposed"), and have the ceo check it in `/idea`.
-3. **Document the git model.** Add to CLAUDE.md and the ceo file:
+1. **Make approval rules consistent (done, see section 7).** Spec approval and ADR acceptance should follow one rule. Either the cto or pm may set the status when the ceo relays the owner's explicit instruction (quoting it in the file or the comment), or only the ceo or owner does. The current split caused a stall and a manual edit. This is a decision for the owner.
+2. **Enforce order: ADRs Accepted, then contract and cards (done, see section 7).** Not yet exercised in practice. Add it as an explicit precondition in the cto agent file ("do not write the contract or create cards while any ADR is Proposed"), and have the ceo check it in `/idea`.
+3. **Document the git model (done, see section 7).** Add to CLAUDE.md and the ceo file:
    - branching from an unmerged dependency card
    - one worktree per parallel dev (path, `.git/info/exclude`, and removal from outside the worktree)
    - the merge order
-4. **Allow safe verification commands in advance.** Add a documented allowlist in `.claude/settings.json` or `settings.local.json` (redocly lint, `npm test`, `npm run build`, git read-only commands). The classifier ignored chat approval, so agents will keep stalling without it.
+4. **Allow safe verification commands in advance (done, see section 7).** Add a documented allowlist in `.claude/settings.json` or `settings.local.json` (redocly lint, `npm test`, `npm run build`, git read-only commands). The classifier ignored chat approval, so agents will keep stalling without it.
 
 ### P2 - fix soon
 5. **Add `lint` and `typecheck` to Project Config Commands.** Do it after SBX-008/009 and SBX-011/012, and require them in dev REPORTs. Until then "not configured" is the honest value, and it should stay visible.
-6. **Package-lock strategy for parallel cards.** Pick one rule: the ceo regenerates the lock after each merge and re-runs the tests and the build, or dependency additions are serialized to a single card. Write it in CLAUDE.md.
-7. **Check REPORT quality mechanically.** Consider a hook or ceo checklist step that rejects a dev REPORT without a command output block and exit status. The prose rule already worked once (qa and cto caught the false "Build: ok"), so this is hardening, not a fix.
+6. **Package-lock strategy for parallel cards (done, see section 7).** Pick one rule: the ceo regenerates the lock after each merge and re-runs the tests and the build, or dependency additions are serialized to a single card. Write it in CLAUDE.md.
+7. **Check REPORT quality mechanically (done, see section 7).** Consider a hook or ceo checklist step that rejects a dev REPORT without a command output block and exit status. The prose rule already worked once (qa and cto caught the false "Build: ok"), so this is hardening, not a fix.
 8. **Align Node engines** (SBX-010) before relying on CI or a second machine.
 
 ### P3 - nice to have
@@ -111,29 +111,28 @@ No other agent file was changed. Branching from an unmerged dependency, worktree
 
 ## 6. Final state
 
-- `main` is at `d9a4df5`. Nothing was pushed.
-- Board "Agents Sandbox":
-  - Done: SBX-001, SBX-002, SBX-004.
-  - Backlog: SBX-003, SBX-005, SBX-006, SBX-007, SBX-008, SBX-009, SBX-010, SBX-011, SBX-012.
-- Spec 0001 is Approved. The 7 ADRs are Accepted (status lines edited by the owner).
-- The contract passes lint with 0 errors and 3 accepted warnings.
+Updated after the validation run (section 7).
 
-### Final verification on `main` (`d9a4df5`)
+- `main` is at `31859a4`. Nothing was pushed. The only branch is `main`.
+- Board "Agents Sandbox":
+  - Done: SBX-001, SBX-002, SBX-003, SBX-004, SBX-007.
+  - Backlog: SBX-005, SBX-006, SBX-008, SBX-009, SBX-010, SBX-011, SBX-012, SBX-013.
+- Spec 0001 is Approved. The 7 ADRs are Accepted.
+- The contract is unchanged since `d9a4df5`. It passes lint with 0 errors and 3 accepted warnings.
+
+### Final verification on `main` (`31859a4`)
 
 `npm test` (exit 0):
 ```
-> backend@0.1.0 test
-> vitest run
- RUN  v5.1.2 C:/Users/odeli/agents-sandbox/backend
  Test Files  2 passed (2)
-      Tests  22 passed (22)
-   Duration  11.03s (import 65%, tests 34%, transform 1%)
+      Tests  31 passed (31)
+   Duration  5.80s (import 52%, tests 44%, transform 4%)
 > web@0.1.0 test
 > vitest run
  RUN  v5.1.2 C:/Users/odeli/agents-sandbox/web
  Test Files  2 passed (2)
       Tests  18 passed (18)
-   Duration  10.56s (environment 72%, setup 18%, import 5%, tests 3%, transform 1%)
+   Duration  5.73s (environment 78%, setup 12%, import 5%, tests 4%, transform 1%)
 TEST-EXIT=0
 ```
 
@@ -147,6 +146,91 @@ vite v7.3.8 building client environment for production...
 ✓ 108 modules transformed.
 dist/index.html                  0.33 kB │ gzip:  0.24 kB
 dist/assets/index-CVqRTaJ0.js  261.28 kB │ gzip: 83.14 kB
-✓ built in 3.69s
+✓ built in 1.88s
 BUILD-EXIT=0
 ```
+
+`node --test .claude/hooks/report-guard.test.mjs` (exit 0):
+```
+ℹ tests 16
+ℹ pass 16
+ℹ fail 0
+HOOK-TEST-EXIT=0
+```
+
+## 7. Validation run
+
+Purpose: after the retrospective, the owner had P1 items 1-4, P2 #6 and P2 #7 fixed. The owner then ran SBX-007 and SBX-003 to validate the fixes, and stopped the network test.
+
+### Process fixes (all on `main`, no push)
+
+- `500c84e` "PROCESS: Unify approval rule, enforce ADR order, document git model and allowlist":
+  - **P1 #1, approval rule.** The pm (spec) and the cto (ADR) may set Approved or Accepted only when the ceo's brief quotes the owner's explicit instruction verbatim. They record `Approved-by:` or `Accepted-by:` under the status line. Changed in CLAUDE.md Ground Rule 2, pm.md, cto.md, ceo.md and `/idea` step 3.
+  - **P1 #2, order.** Ground Rule 7: Approved spec, then Accepted ADRs, then contract, then cards. The cto must not write the contract or create cards while any related ADR is Proposed. The ceo verifies the status lines first. Also in `/idea` step 6.
+  - **P1 #3, git model.** Documented in CLAUDE.md (Git) and ceo.md:
+    - branch base is `main`, or the dependency's last commit if it is not merged
+    - one worktree per extra parallel dev under `.claude/worktrees/` (now in `.gitignore`), removed from the repo root
+    - merge ff-only, else `--no-ff`
+    - test and build on `main` after every merge
+    - `process-<slug>` branches with the `PROCESS:` prefix
+    - dev files: work only in the directory named in the brief
+  - **P1 #4, allowlist.** In `.claude/settings.json`: redocly lint, `git worktree list`, `git rev-parse`, `git merge-base`, `git ls-files`, in addition to the existing npm test/build and git read rules. New Commands row "Lint contract".
+  - **P2 #6, package-lock rule.** Only a card that adds or removes a dependency changes it. On conflict: `git checkout --ours package-lock.json`, `npm install`, test and build, and commit only if both pass.
+- `312869d` "PROCESS: Add report-guard hook ..." (P2 #7). See report-guard below.
+- `8992642` "PROCESS: Add Process check line to ceo end-of-card summary":
+  - The ceo REPORT format now has a `Process check:` line per card. It covers ADR order, git model, pre-approved commands and report-guard: no violation, or the violation and who caught it.
+  - The Definition of Done requires it in every end-of-card summary.
+- Also: the retrospective was committed (`3054aff`, `082ae7f`). Follow-up card SBX-013 (single shared Clock type, backend, Backlog) was created from an SBX-007 review note.
+- The ceo has no file-edit tool. A general-purpose agent wrote the approved text verbatim, and the ceo reviewed each diff before committing.
+
+### SBX-007 (move notes routes into a Fastify plugin), merged as `6edbe09`
+
+- **Round 1.**
+  - backend-dev DONE pasted only summaries and counts of test and build output.
+  - The cto posted CHANGES REQUESTED (missing command output).
+  - **qa posted PASS anyway.** It did not apply its own missing-output rule, and its own REPORT also lacked the required output.
+  - The ceo flagged it on the card and sent qa back for round 2.
+- **Round 2.** The dev reposted full output (22/22 tests, build exit 0). qa PASS, cto APPROVED (one non-blocking note, which became SBX-013), pm SPEC OK 9/9.
+- **P1 check.**
+  - The git model worked without intervention: branch from main `500c84e`, base commit and working directory named on the card and in the brief, ff-only merge, test and build on main exit 0. No worktree was needed with one dev.
+  - Pre-approved commands: no blocks or permission prompts. Redocly was not needed, so its rule is still untested in practice.
+  - ADR order: not exercised.
+- **Conclusion.** A prose rule alone did not stop qa from passing a report without output. This led to report-guard.
+
+### report-guard (P2 #7), `312869d`
+
+- File: `.claude/hooks/report-guard.mjs`. It is a PreToolUse hook on `trelloWriteCard` add_comment and update_comment.
+- It checks dev `DONE`, qa `PASS` and cto `APPROVED` comments:
+  - Tests and Build need `(exit 0)` and a fenced block of real output. Minimum is 5 non-empty lines for tests (with a pass/fail count line) and 3 for build. 15 was not used because the full vitest output is shorter.
+  - Lint needs the same, or `Lint: not configured: <command>`.
+  - qa PASS and cto APPROVED need `Dev REPORT check: ok (<dev DONE comment id>)`.
+  - Anything else is denied with a list of what is missing.
+- Tests: `.claude/hooks/report-guard.test.mjs`, 16 tests. The real SBX-007 round-1 comments are used as rejected cases. The command was added to CLAUDE.md Commands ("Test hooks"), and Ground Rule 8 was added.
+- Agent files updated:
+  - fenced output blocks in the dev and qa REPORT formats
+  - a `Dev REPORT check` line for qa and cto
+  - the ceo moves a card only on a REPORT comment that is on the card
+- Live tests: a malformed DONE from the main session and a malformed PASS from a qa subagent were both blocked. Nothing was posted to the card.
+- A template mismatch was found during implementation and fixed before commit. The Lint "not configured" line sat inside the fence, which the hook would reject.
+- Limit: the hook checks form, not truth. qa re-running commands and the ceo checking git remain the truth checks.
+
+### SBX-003 (DELETE /api/v1/notes/{id}, old notes only), merged as `31859a4`
+
+- One round, no returns.
+- Atomic conditional delete:
+  - 204 for a note at least 7 days old (removed)
+  - 409 for a younger note (kept)
+  - 404 for a missing or malformed id (never 500)
+  - no response bodies
+- 9 new tests. Backend: 31/31.
+- dev DONE, qa PASS and cto APPROVED all passed report-guard on the first post. pm SPEC OK 7/7.
+- Non-blocking cto note: the malformed-id test does not assert an empty body. The owner decided not to create a card.
+- Process check: no violation of the git model, pre-approved commands or report-guard. No ceo intervention was needed.
+
+### Still not validated
+
+- **ADR order (P1 #2) has not been exercised in practice.** Neither validation card had new ADRs or contract changes. It needs a new `/idea` run.
+- The `Approved-by:` / `Accepted-by:` flow (P1 #1) was also not exercised.
+- Worktrees for parallel devs and the package-lock conflict rule were not exercised (one dev at a time, no dependency changes).
+- The redocly allowlist rule was not exercised.
+- Not run: the web notes UI (SBX-005, SBX-006) and SBX-008 to SBX-013.
