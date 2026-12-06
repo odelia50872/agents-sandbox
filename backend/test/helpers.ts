@@ -25,7 +25,7 @@ export const useMemoryMongo = () => {
 
 export const request = async (
   options: AppOptions,
-  req: { method: "GET" | "POST"; url: string; payload?: unknown },
+  req: { method: "GET" | "POST" | "DELETE"; url: string; payload?: unknown },
 ) => {
   const app = buildApp(options);
   try {

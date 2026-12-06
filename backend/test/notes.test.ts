@@ -128,3 +128,61 @@ describe("GET /api/v1/notes", () => {
     expect((await listAt(OLD_NOTE_AGE_MS + 1)).json()[0].deletable).toBe(true);
   });
 });
+
+describe("DELETE /api/v1/notes/:id", () => {
+  const deleteNote = (id: string, date: Date = NOW) =>
+    request(atClock(date), { method: "DELETE", url: `/api/v1/notes/${id}` });
+  const createdAtAge = async (ageMs: number) =>
+    (await createNote({ text: "old" }, ago(ageMs))).json().id as string;
+  const storedIds = async () =>
+    (await listNotes()).json().map((n: { id: string }) => n.id);
+
+  it("returns 409 and keeps the note stored at 7 days minus 1 ms", async () => {
+    const id = await createdAtAge(OLD_NOTE_AGE_MS - 1);
+
+    const response = await deleteNote(id);
+
+    expect(response.statusCode).toBe(409);
+    expect(response.body).toBe("");
+    expect(await storedIds()).toEqual([id]);
+  });
+
+  it("returns 204 and removes the note at exactly 7 days", async () => {
+    const id = await createdAtAge(OLD_NOTE_AGE_MS);
+
+    const response = await deleteNote(id);
+
+    expect(response.statusCode).toBe(204);
+    expect(response.body).toBe("");
+    expect(await storedIds()).toEqual([]);
+  });
+
+  it("returns 204 and removes the note at more than 7 days", async () => {
+    const id = await createdAtAge(OLD_NOTE_AGE_MS + 1);
+    const other = await createdAtAge(OLD_NOTE_AGE_MS - 1);
+
+    expect((await deleteNote(id)).statusCode).toBe(204);
+    expect(await storedIds()).toEqual([other]);
+  });
+
+  it("returns 404 for a well-formed id that does not exist", async () => {
+    const response = await deleteNote("ffffffffffffffffffffffff");
+
+    expect(response.statusCode).toBe(404);
+    expect(response.body).toBe("");
+  });
+
+  it.each(["abc", "123", "zzzzzzzzzzzzzzzzzzzzzzzz", "twelve chars"])(
+    "returns 404 and not 500 for malformed id %j",
+    async (id) => {
+      expect((await deleteNote(id)).statusCode).toBe(404);
+    },
+  );
+
+  it("returns 404 on a second delete of the same note", async () => {
+    const id = await createdAtAge(OLD_NOTE_AGE_MS);
+
+    expect((await deleteNote(id)).statusCode).toBe(204);
+    expect((await deleteNote(id)).statusCode).toBe(404);
+  });
+});
