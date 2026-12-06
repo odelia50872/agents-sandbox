@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { buildApp } from "../src/app.js";
+import { request } from "./helpers.js";
 
-const getHealth = (isReady: () => boolean) => {
-  const app = buildApp({ isReady });
-  return app.inject({ method: "GET", url: "/api/v1/health" }).finally(() => app.close());
-};
+const getHealth = (isReady?: () => boolean) =>
+  request({ isReady }, { method: "GET", url: "/api/v1/health" });
 
 describe("GET /api/v1/health", () => {
   it("returns 200 with status ok when the database is ready", async () => {
@@ -22,9 +20,7 @@ describe("GET /api/v1/health", () => {
   });
 
   it("returns 503 by default when no database connection exists", async () => {
-    const app = buildApp();
-    const response = await app.inject({ method: "GET", url: "/api/v1/health" });
-    await app.close();
+    const response = await getHealth();
 
     expect(response.statusCode).toBe(503);
     expect(response.json()).toEqual({ status: "error" });
