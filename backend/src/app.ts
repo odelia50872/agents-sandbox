@@ -1,6 +1,6 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import { isDbReady } from "./db.js";
-import { NoteModel, toNoteDto } from "./notes.js";
+import { notesRoutes } from "./notes-routes.js";
 
 export const API_PREFIX = "/api/v1";
 
@@ -13,11 +13,6 @@ export interface AppOptions {
 }
 
 const systemClock: Clock = () => new Date();
-
-const extractText = (body: unknown): string | undefined => {
-  const text = (body as { text?: unknown } | null | undefined)?.text;
-  return typeof text === "string" ? text : undefined;
-};
 
 export const buildApp = ({
   isReady = isDbReady,
@@ -33,19 +28,7 @@ export const buildApp = ({
           : reply.code(503).send({ status: "error" as const }),
       );
 
-      api.get("/notes", async () => {
-        const notes = await NoteModel.find().sort({ createdAt: -1, _id: -1 }).lean();
-        const now = clock();
-        return notes.map((note) => toNoteDto(note, now));
-      });
-
-      api.post("/notes", async (request, reply) => {
-        const text = extractText(request.body);
-        if (text === undefined) return reply.code(400).send();
-        const now = clock();
-        const note = await NoteModel.create({ text, createdAt: now });
-        return reply.code(201).send(toNoteDto(note, now));
-      });
+      await api.register(notesRoutes, { clock });
     },
     { prefix: API_PREFIX },
   );
