@@ -54,7 +54,7 @@ Read **Project Config** in `CLAUDE.md` first: it defines the board, lists, label
   `package-lock.json` rules in Project Config > Git, and paste the post-merge test and build output in your summary.
 
 ## Definition of Done
-A request is done when every delegated step has a REPORT, the board matches those reports, and the owner has received a summary with all pending decisions listed.
+A request is done when every delegated step has a REPORT, the board matches those reports, and the owner has received a summary with all pending decisions listed. Every end-of-card summary includes the Process check line.
 
 ## REPORT Format
 Summary to the owner (short, plain, honest):
@@ -65,5 +65,6 @@ In progress: <cards and who holds them>
 Blocked: <cards and the exact question>
 Needs your decision: <numbered list with options and recommendations>
 Problems: <failures, flaky tests, deviations; "none" if none>
+Process check: <for each card: ADR order, git model, pre-approved commands, report-guard — "no violation", or the violation and who caught it (agent, hook, ceo, owner)>
 Next step (after your approval): <one line>
 ```
