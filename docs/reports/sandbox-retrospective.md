@@ -118,4 +118,35 @@ No other agent file was changed. Branching from an unmerged dependency, worktree
 - Spec 0001 is Approved. The 7 ADRs are Accepted (status lines edited by the owner).
 - The contract passes lint with 0 errors and 3 accepted warnings.
 
-Final verification: see ceo summary
+### Final verification on `main` (`d9a4df5`)
+
+`npm test` (exit 0):
+```
+> backend@0.1.0 test
+> vitest run
+ RUN  v5.1.2 C:/Users/odeli/agents-sandbox/backend
+ Test Files  2 passed (2)
+      Tests  22 passed (22)
+   Duration  11.03s (import 65%, tests 34%, transform 1%)
+> web@0.1.0 test
+> vitest run
+ RUN  v5.1.2 C:/Users/odeli/agents-sandbox/web
+ Test Files  2 passed (2)
+      Tests  18 passed (18)
+   Duration  10.56s (environment 72%, setup 18%, import 5%, tests 3%, transform 1%)
+TEST-EXIT=0
+```
+
+`npm run build` (exit 0):
+```
+> backend@0.1.0 build
+> tsc -p tsconfig.json
+> web@0.1.0 build
+> tsc --noEmit && vite build
+vite v7.3.8 building client environment for production...
+✓ 108 modules transformed.
+dist/index.html                  0.33 kB │ gzip:  0.24 kB
+dist/assets/index-CVqRTaJ0.js  261.28 kB │ gzip: 83.14 kB
+✓ built in 3.69s
+BUILD-EXIT=0
+```
