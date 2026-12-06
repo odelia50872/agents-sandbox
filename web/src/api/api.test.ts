@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { getHealth } from "./api";
 
 const stubFetch = (impl: () => Promise<unknown>) => {
@@ -9,10 +9,6 @@ const stubFetch = (impl: () => Promise<unknown>) => {
 
 const jsonResponse = (status: number, body: unknown) =>
   Promise.resolve(new Response(JSON.stringify(body), { status }));
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
 
 describe("getHealth", () => {
   it("calls GET /api/v1/health", async () => {

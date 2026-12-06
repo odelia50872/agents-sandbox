@@ -11,6 +11,9 @@ const renderAt = (path: string) =>
     </MemoryRouter>,
   );
 
+const stubFetchResponse = (status: number, body: unknown) =>
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status })));
+
 const notesHeading = () => screen.queryByRole("heading", { name: "Notes" });
 const healthHeading = () => screen.queryByRole("heading", { name: "Health" });
 
@@ -64,16 +67,17 @@ describe("health screen", () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
     renderAt("/health");
     expect((await screen.findByTestId("health-status")).textContent).toBe("Not OK");
-    vi.unstubAllGlobals();
   });
 
-  it("shows OK end to end for a 200 ok response and non-OK for 503", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue(new Response(JSON.stringify({ status: "error" }), { status: 503 })),
-    );
+  it("shows OK end to end for a 200 ok response", async () => {
+    stubFetchResponse(200, { status: "ok" });
+    renderAt("/health");
+    expect((await screen.findByTestId("health-status")).textContent).toBe("OK");
+  });
+
+  it("shows non-OK end to end for a 503 response", async () => {
+    stubFetchResponse(503, { status: "error" });
     renderAt("/health");
     expect((await screen.findByTestId("health-status")).textContent).toBe("Not OK");
-    vi.unstubAllGlobals();
   });
 });
