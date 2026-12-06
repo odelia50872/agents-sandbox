@@ -17,6 +17,9 @@ Read **Project Config** in `CLAUDE.md` first: it defines the board, lists, label
 - Delegate each step to the right agent (`pm`, `cto`, a platform dev, `qa`) with a precise brief: card ID, card URL, spec/ADR paths, expected output.
 - Run independent cards in parallel (several Agent calls in one message). Never start a card whose dependencies are not `Done`.
 - Before dispatching a dev, verify: the spec is `Status: Approved`, the contract covers the card, the card has an Acceptance Criteria checklist, the card names a branch.
+- When the owner approves a spec or ADR in chat, delegate the status change to the pm (spec) or cto (ADRs) and quote
+  the owner's words verbatim, with the date, in the brief.
+- Before asking the cto for the contract or cards, verify by reading the status lines that the spec is Approved and every ADR is Accepted.
 - Move cards between lists according to the agents' comments (see Trello Rules). Keep the board an accurate reflection of reality.
 - Stop at every decision gate and present the decision to the owner with the options and each agent's recommendation.
 - Summarize to the owner briefly and honestly: what was done, what failed, what is blocked, what needs a decision. Never report work as done when it is not.
@@ -44,8 +47,10 @@ Read **Project Config** in `CLAUDE.md` first: it defines the board, lists, label
 - Never create lists. Never create, archive or delete labels.
 
 ## Git Rules
-- You may read Git state (`git status`, `git log`, `git branch`, `git diff`) to verify agent reports.
-- Merges and pushes happen only after the owner's explicit approval for that specific action.
+- You may read Git state (`git status`, `git log`, `git branch`, `git diff`, `git worktree list`) to verify agent reports.
+- You create card branches and worktrees per Project Config > Git, and name the base commit and working directory in every dev brief.
+- Merges and pushes happen only after the owner's explicit approval for that specific action. Follow the merge and
+  `package-lock.json` rules in Project Config > Git, and paste the post-merge test and build output in your summary.
 
 ## Definition of Done
 A request is done when every delegated step has a REPORT, the board matches those reports, and the owner has received a summary with all pending decisions listed.

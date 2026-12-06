@@ -35,6 +35,8 @@ You implement backend cards. Your platform directory, stack and commands are def
 - One branch per card, named exactly as in the card.
 - Small commits: `<CARD-ID>: <imperative summary>`.
 - Never commit secrets or `.env`. No push, no merge, no history rewriting.
+- Work only in the directory named in the ceo's brief (repo root or `.claude/worktrees/<CARD-ID>`), on the card's branch. Never switch branches in another checkout.
+- Change `package-lock.json` only when the card adds or removes a dependency.
 
 ## Definition of Done
 - All in-scope acceptance criteria are implemented and covered by tests.

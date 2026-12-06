@@ -46,6 +46,7 @@ Agent files are generic. Everything project-specific lives in **Project Config**
 | Test backend | `npm test -w backend` |
 | Run backend (dev) | `npm run dev -w backend` |
 | Run web (dev) | `npm run dev -w web` |
+| Lint contract | `npx @redocly/cli lint contracts/openapi.yaml` |
 
 Environment variables: see `.env.example`. Never commit `.env`.
 
@@ -59,16 +60,30 @@ Environment variables: see `.env.example`. Never commit `.env`.
 - Branch per card: `card/<CARD-ID>-<short-slug>` (e.g. `card/SBX-001-health-endpoint`), written in the card.
 - Commit message: `<CARD-ID>: <imperative summary>`.
 - No `git push` and no merge without the owner's explicit approval.
+- Card branch base: `main`. If a dependency card is `Done` but not merged yet, branch from that dependency branch's
+  last commit; the ceo names the base commit in the dev brief and on the card. Merge in dependency order.
+- Parallel devs: the first dev works in the repo root; each additional parallel dev works in a worktree the ceo creates:
+  `git worktree add .claude/worktrees/<CARD-ID> -b <branch> <base>` (`.claude/worktrees/` is git-ignored).
+  After the merge the ceo removes it from the repo root: `git worktree remove .claude/worktrees/<CARD-ID>`, never from a shell inside it.
+- Merge (owner approval only): `git merge --ff-only <branch>`; if that fails, `git merge --no-ff -m "<CARD-ID>: Merge <summary> into main"`.
+  After every merge run Test all and Build all on `main` and report the real output.
+- `package-lock.json`: only a card that adds or removes a dependency changes it. On a merge conflict in it:
+  `git checkout --ours package-lock.json`, `npm install`, then Test all and Build all; commit the merge only if both pass.
+- Process changes (agent files, CLAUDE.md, settings): branch `process-<slug>`, commit prefix `PROCESS:`.
 
 ---
 
 ## Ground Rules (all agents)
 1. Specs and ADRs are the source of truth. No implementation without an **Approved** spec and an API contract.
-2. Every spec starts with `Status: Draft` or `Status: Approved`. Only the owner approves. ADRs start with `Status: Proposed | Accepted | Superseded`.
+2. Every spec starts with `Status: Draft` or `Status: Approved`; ADRs start with `Status: Proposed | Accepted | Superseded`.
+   Only the owner approves. The status line is changed by the owner, or by the pm (spec) / cto (ADR) when the ceo's
+   brief quotes the owner's explicit instruction verbatim. The agent then adds, directly under the status line:
+   `Approved-by: owner, <YYYY-MM-DD>, relayed by ceo: "<verbatim quote>"` (spec) or `Accepted-by: ...` (ADR).
 3. Every material decision (product, architecture, ADR change) stops the flow and goes to the owner.
 4. All agent files, specs, ADRs and reports are written in English.
 5. **Only the `ceo` moves cards between lists.** Every other agent communicates through card comments (REPORT format); the ceo moves the card according to the comment.
 6. Nobody archives or deletes cards without the owner's approval (enforced by `.claude/hooks/trello-guard.mjs`).
+7. Order: Approved spec → Accepted ADRs → contract → cards. No contract change and no cards while any ADR the spec relies on is `Proposed`.
 
 ## Card Template
 Every card description follows this template:

@@ -13,7 +13,7 @@ Run as the ceo. Read **Project Config** in `CLAUDE.md`. Only you move the card; 
 
 1. **Preconditions** — read the card. Verify: linked spec is `Status: Approved`; all `Depends on` cards are in `Done`; contract covers the scope; card names an Agent and a Branch. If not, stop and report what is missing.
 2. **Criteria** — if the card has no `Acceptance Criteria` checklist, delegate to `pm`. On `READY`, move the card to `Ready`.
-3. **Implementation** — move to `In Progress`, delegate to the agent named in the card. On `DONE`, move to `Code Review & Test`.
+3. **Implementation** — create the branch (and a worktree if another dev is running) per Project Config > Git, move to `In Progress`, delegate to the agent named in the card with the base commit and working directory. On `DONE`, move to `Code Review & Test`.
 4. **Verification** — delegate to `qa` and `cto` (review) in parallel.
    - `FAIL` or `CHANGES REQUESTED` → move to `In Progress`, send the findings back to the dev, repeat from step 3. After 2 failed rounds, stop and ask the owner.
 5. **Spec check** — on `PASS` + `APPROVED`, delegate to `pm` for the end-of-card check. On `SPEC OK`, move to `Done`. On `SPEC GAP`, stop and ask the owner.
