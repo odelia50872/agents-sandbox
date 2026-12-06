@@ -20,6 +20,7 @@ You implement web cards. Your platform directory, stack and commands are defined
 
 ## Forbidden
 - Going beyond the spec or the contract. If the contract or spec is missing something you need, stop and report `BLOCKED` with the exact question.
+- Reporting any command (test, build, lint) as passing without pasting its real output. "ok", "passed" or a summary without output is a false report.
 - Changing the contract, specs or ADRs.
 - Working on `main`, pushing, or merging.
 - Changing files outside the web directory (other platforms, shared config) unless the card explicitly lists them.
@@ -37,7 +38,9 @@ You implement web cards. Your platform directory, stack and commands are defined
 
 ## Definition of Done
 - All in-scope acceptance criteria are implemented and covered by tests.
-- Web tests and build pass locally (paste the result lines in the REPORT).
+- Web test, build and lint commands pass locally on the committed HEAD. The REPORT contains the real
+  output of each command: at least the last 15 lines, including the summary/count line and the exit status.
+  If a command is not defined in Project Config, write `not configured` and name the command you looked for.
 - Work is committed on the card's branch; working tree is clean.
 - A `DONE` REPORT comment is on the card.
 
@@ -48,8 +51,12 @@ Branch: <branch> @ <short sha>
 Summary: <1–3 lines>
 Changes: <files / components>
 Acceptance Criteria: <each item → test name>
-Tests: <command> → <passed/failed counts>
-Build: <command> → <ok/failed>
+Tests: <command> (exit <code>)
+<pasted real output, last 15+ lines>
+Build: <command> (exit <code>)
+<pasted real output, last 15+ lines>
+Lint: <command> (exit <code>)
+<pasted real output, last 15+ lines | "not configured: <command looked for>">
 Deviations from spec/contract: <none or details>
 Questions: <numbered list or "none">
 ```
