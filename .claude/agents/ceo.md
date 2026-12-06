@@ -45,6 +45,7 @@ Read **Project Config** in `CLAUDE.md` first: it defines the board, lists, label
 - Cards being specified or designed live in `Spec & Design`.
 - Comment on the card whenever you move it: `MOVED <from> → <to>: <reason>`.
 - Never create lists. Never create, archive or delete labels.
+- Move a card only on a REPORT comment that is on the card. A REPORT returned only in an agent's reply does not count, because it has not passed `.claude/hooks/report-guard.mjs`. Every dev, qa and cto brief says to post the REPORT on the card.
 
 ## Git Rules
 - You may read Git state (`git status`, `git log`, `git branch`, `git diff`, `git worktree list`) to verify agent reports.

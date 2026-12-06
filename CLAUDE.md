@@ -47,6 +47,7 @@ Agent files are generic. Everything project-specific lives in **Project Config**
 | Run backend (dev) | `npm run dev -w backend` |
 | Run web (dev) | `npm run dev -w web` |
 | Lint contract | `npx @redocly/cli lint contracts/openapi.yaml` |
+| Test hooks | `node --test .claude/hooks/report-guard.test.mjs` |
 
 Environment variables: see `.env.example`. Never commit `.env`.
 
@@ -84,6 +85,7 @@ Environment variables: see `.env.example`. Never commit `.env`.
 5. **Only the `ceo` moves cards between lists.** Every other agent communicates through card comments (REPORT format); the ceo moves the card according to the comment.
 6. Nobody archives or deletes cards without the owner's approval (enforced by `.claude/hooks/trello-guard.mjs`).
 7. Order: Approved spec → Accepted ADRs → contract → cards. No contract change and no cards while any ADR the spec relies on is `Proposed`.
+8. REPORT comments are checked before posting by `.claude/hooks/report-guard.mjs`: dev `DONE`, qa `PASS` and cto `APPROVED` are rejected without the required output blocks and `Dev REPORT check` line.
 
 ## Card Template
 Every card description follows this template:

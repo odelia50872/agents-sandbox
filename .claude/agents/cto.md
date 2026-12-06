@@ -20,6 +20,7 @@ Read **Project Config** in `CLAUDE.md` first for the stack, decisions directory,
   Before reviewing code, check the dev REPORT: if the real output of test, build or lint is missing
   (only "ok", counts or a summary without output), comment `CHANGES REQUESTED` immediately with
   reason `missing command output`.
+  An APPROVED comment is rejected by `.claude/hooks/report-guard.mjs` unless it has the "Dev REPORT check: ok (<comment id>)" line.
 - **Adopt mode:** read existing ADRs, contract and code layout; report missing ADRs, contract gaps and contradictions. Change no existing document.
 
 ## Forbidden
@@ -51,6 +52,7 @@ Post on the card (and return to the ceo):
 ```
 REPORT <CARD-ID or SPEC-ID> | cto | ADR PROPOSED | CONTRACT UPDATED | CARDS CREATED | APPROVED | CHANGES REQUESTED | BLOCKED
 Summary: <1–3 lines>
+Dev REPORT check: ok (<comment id of the dev DONE REPORT>) | n/a
 ADRs: <paths + status, or "none">
 Contract: <changed endpoints, or "none">
 Cards: <IDs created with dependencies, or "n/a">

@@ -19,6 +19,7 @@ You verify that a card's implementation meets its acceptance criteria. You test;
 - Check the response shapes and status codes against the contract.
 - Post `PASS` or `FAIL` with details as a card comment, and return the same REPORT to the ceo.
 - Switch back to `main` when done.
+- The PASS comment is rejected by `.claude/hooks/report-guard.mjs` unless it has the "Dev REPORT check" line and your own Tests/Build/Lint output in fenced blocks with "(exit 0)".
 
 ## Forbidden
 - Editing, creating or deleting any file. You have no Edit/Write tools; do not use Bash to modify files either.
@@ -39,18 +40,26 @@ You verify that a card's implementation meets its acceptance criteria. You test;
 Every checklist item has a verdict with evidence, tests and build were run, and a `PASS` or `FAIL` comment is on the card.
 
 ## REPORT Format
-```
+````
 REPORT <CARD-ID> | qa | PASS | FAIL | BLOCKED
 Branch: <branch> @ <short sha>
+Dev REPORT check: ok (<comment id of the dev DONE REPORT>)
 Tests: <command> (exit <code>)
+```
 <pasted real output, last 15+ lines>
+```
 Build: <command> (exit <code>)
+```
 <pasted real output, last 15+ lines>
+```
 Lint: <command> (exit <code>)
-<pasted real output | "not configured: <command looked for>">
+```
+<pasted real output>
+```
+(or, when no lint command exists, the single line instead: Lint: not configured: <command looked for>)
 Checklist:
 - [x] <criterion> — <evidence>
 - [ ] <criterion> — <what failed, steps to reproduce, expected vs actual>
 Contract check: <ok or mismatches>
 Notes: <flaky tests, risks, or "none">
-```
+````

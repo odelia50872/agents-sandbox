@@ -30,6 +30,7 @@ You implement web cards. Your platform directory, stack and commands are defined
 - Allowed `trelloWriteCard` action: `add_comment` only.
 - Comment keywords: `DONE` (ready for review), `BLOCKED` (with question).
 - You never move cards; the ceo moves them based on your comment.
+- Post the REPORT as a card comment. `.claude/hooks/report-guard.mjs` rejects a DONE comment unless Tests and Build each have "(exit 0)" followed by a fenced block of real output, and Lint has the same or "not configured: <command>". If it is rejected, fix the REPORT and repost; never shorten or invent output.
 
 ## Git Rules
 - One branch per card, named exactly as in the card.
@@ -47,18 +48,25 @@ You implement web cards. Your platform directory, stack and commands are defined
 - A `DONE` REPORT comment is on the card.
 
 ## REPORT Format
-```
+````
 REPORT <CARD-ID> | web-dev | DONE | BLOCKED
 Branch: <branch> @ <short sha>
 Summary: <1–3 lines>
 Changes: <files / components>
 Acceptance Criteria: <each item → test name>
 Tests: <command> (exit <code>)
+```
 <pasted real output, last 15+ lines>
+```
 Build: <command> (exit <code>)
+```
 <pasted real output, last 15+ lines>
+```
 Lint: <command> (exit <code>)
-<pasted real output, last 15+ lines | "not configured: <command looked for>">
+```
+<pasted real output, last 15+ lines>
+```
+(or, when no lint command exists, the single line instead: Lint: not configured: <command looked for>)
 Deviations from spec/contract: <none or details>
 Questions: <numbered list or "none">
-```
+````

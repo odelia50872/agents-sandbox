@@ -23,6 +23,7 @@
       "Bash(git rev-parse:*)",
       "Bash(git merge-base:*)",
       "Bash(git ls-files:*)",
+      "Bash(node --test:*)",
       "mcp__claude_ai_Trello__trelloReadBoard",
       "mcp__claude_ai_Trello__trelloReadCard",
       "mcp__claude_ai_Trello__trelloReadList",
@@ -56,6 +57,15 @@
           {
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/trello-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__claude_ai_Trello__trelloWriteCard",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/report-guard.mjs\""
           }
         ]
       }
