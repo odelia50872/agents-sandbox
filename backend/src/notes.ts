@@ -4,7 +4,7 @@ export const OLD_NOTE_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 export const cutoff = (now: Date): Date => new Date(now.getTime() - OLD_NOTE_AGE_MS);
 
-const noteSchema = new mongoose.Schema(
+const noteSchema = new mongoose.Schema<{ text: string; createdAt: Date }>(
   {
     text: { type: String },
     createdAt: { type: Date, required: true },
