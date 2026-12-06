@@ -4,6 +4,7 @@ info:
   version: 0.2.0
 servers:
   - url: /api/v1
+security: []
 paths:
   /health:
     get:
