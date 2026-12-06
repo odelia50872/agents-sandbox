@@ -1,21 +1,101 @@
 openapi: 3.1.0
 info:
   title: Agents Sandbox API
-  version: 0.1.0
+  version: 0.2.0
 servers:
   - url: /api/v1
 paths:
   /health:
     get:
       operationId: getHealth
-      summary: Service liveness check
+      summary: Service health check (process up and MongoDB connected)
+      description: See docs/decisions/0003-health-check-semantics.md.
       responses:
         "200":
-          description: Service is up
+          description: Service is up and the database connection is ready
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Health"
+              example:
+                status: ok
+        "503":
+          description: Service is up but the database connection is not ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+              example:
+                status: error
+  /notes:
+    get:
+      operationId: listNotes
+      summary: List all notes, newest first
+      description: >-
+        Returns the full list without pagination, ordered by createdAt
+        descending, with id descending as a tiebreaker.
+        See docs/decisions/0004-note-identifier-and-representation.md.
+      responses:
+        "200":
+          description: All notes, newest first (empty array when none exist)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Note"
+    post:
+      operationId: createNote
+      summary: Create a note
+      description: >-
+        Only type validation applies: text is required and must be a string.
+        No length, trimming or emptiness rules (deferred by the spec).
+        id, createdAt and deletable are assigned by the server; any
+        client-supplied value for these fields is ignored.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NoteCreate"
+      responses:
+        "201":
+          description: Note created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Note"
+        "400":
+          description: >-
+            text is missing or is not a string. Body unspecified; clients
+            must rely on the status code only.
+  /notes/{id}:
+    delete:
+      operationId: deleteNote
+      summary: Permanently delete an old note
+      description: >-
+        A note may be deleted only when createdAt is at least 7 days before
+        the server's current time (exactly 7 days counts as old).
+        See docs/decisions/0001-old-note-deletion-rule.md and
+        docs/decisions/0005-delete-not-found-response.md.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Opaque note id. A malformed id responds 404.
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Note deleted
+        "404":
+          description: >-
+            No note with this id exists (including malformed ids). Body
+            unspecified; clients must rely on the status code only.
+        "409":
+          description: >-
+            The note is not old (younger than 7 days) and was not deleted.
+            Body unspecified; clients must rely on the status code only.
 components:
   schemas:
     Health:
@@ -24,4 +104,36 @@ components:
       properties:
         status:
           type: string
-          enum: [ok]
+          enum: [ok, error]
+    Note:
+      type: object
+      required: [id, text, createdAt, deletable]
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          description: >-
+            Opaque server-generated identifier (currently a 24-character
+            lowercase hex string). Clients must not parse it.
+          pattern: "^[0-9a-f]{24}$"
+          readOnly: true
+        text:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+          description: Server-assigned ISO 8601 UTC timestamp with milliseconds.
+          readOnly: true
+          example: "2026-12-06T10:15:30.123Z"
+        deletable:
+          type: boolean
+          description: >-
+            Server-computed at response time: true when the note is at least
+            7 days old. Not stored. A newly created note is false.
+          readOnly: true
+    NoteCreate:
+      type: object
+      required: [text]
+      properties:
+        text:
+          type: string
