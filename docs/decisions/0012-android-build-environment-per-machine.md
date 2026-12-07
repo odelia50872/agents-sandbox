@@ -63,7 +63,7 @@ The real output is recorded outside this ADR, per machine, as described in the V
 - **Pinning a JDK vendor in the daemon criteria (for example JetBrains).** Pros: closer to the verified JDK. Cons: fails or forces a download on machines with another JDK 25 vendor. Not chosen.
 
 ## Consequences
-- ADR 0008 sections 6 and 7 (prefix line) are superseded; after acceptance ADR 0008 needs a pointer line under its status (for example `Partially superseded by: ADR 0012 (sections 6 and 7 prefix)`). Editing an Accepted ADR requires the owner's separate approval, so that line is not part of this ADR's change.
+- ADR 0008 sections 6 and 7 (prefix line) are superseded. With the owner's approval (2026-12-07) a pointer line was added under ADR 0008's status line in the same pull request: `Partially superseded by ADR 0012 (docs/decisions/0012-android-build-environment-per-machine.md): section 6 and the command prefix line of section 7.`
 - CLAUDE.md Project Config already describes per-machine `JAVA_HOME` / `ANDROID_HOME` and Android commands without a prefix on branch `process-github-two-person-workflow`; it should reference this ADR once accepted. That is a process change for the owner, not part of this file.
 - Each partner must create `.claude/settings.local.json` with her `env` values and run the verification in Decision section 5 before running Android cards.
 - `android/gradle/gradle-daemon-jvm.properties` becomes a tracked file; on machines without a JDK 25 the first build may download one from foojay (network required once).
