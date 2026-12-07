@@ -56,8 +56,9 @@ Agent files are generic. Everything project-specific lives in **Project Config**
 | Android: install on running emulator | `android/gradlew -p android :app:installDebug` |
 | Android: launch app | `"$ANDROID_HOME/platform-tools/adb" shell am start -n com.sbx.notes/.MainActivity` |
 
-Android commands run from the repository root in Git Bash and need `JAVA_HOME` and `ANDROID_HOME`, which the agent shell does not inherit.
-Prefix every Android command with: `export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr" ANDROID_HOME="/c/Users/odeli/AppData/Local/Android/Sdk" &&` (ADR 0008).
+Android commands run from the repository root in Git Bash and require `JAVA_HOME` (the JDK from ADR 0008) and `ANDROID_HOME` (the Android SDK).
+Each partner sets both on her own machine so that the agent shell sees them; no machine-specific path belongs in this file.
+If either is unset in the agent shell, stop and report `BLOCKED`; never guess a path.
 Root `npm test` and `npm run build` do not include Android; run the Android commands separately.
 
 Environment variables: see `.env.example`. Never commit `.env`.
@@ -67,21 +68,57 @@ Environment variables: see `.env.example`. Never commit `.env`.
 - Lists (fixed, never create others): `Backlog`, `Spec & Design`, `Ready`, `In Progress`, `Code Review & Test`, `Done`, `Blocked`
 - Labels (created manually by the owner): `pm`, `cto`, `backend`, `web`, `android`, `qa`, `decision`
 
+### Team and GitHub
+- Two partners share this repository, each on her own machine with her own Claude Code session and Trello login:
+  `odelia50872` and `Faigy-Rosenfeld` on GitHub.
+- Remote: `origin` = https://github.com/odelia50872/agents-sandbox. The GitHub CLI `gh` must be installed and logged in.
+- `main` is protected on GitHub: no direct pushes, no force-pushes; changes reach `main` only through a pull request
+  approved by the other partner. Merging is done by a human on GitHub. Agents never merge into `main`.
+
+### Card ownership
+- Run only cards assigned to the current user: before starting a card, get the logged-in Trello user
+  (`trelloReadMember` `get_me`) and the card's members (`trelloReadMember` `list_by_card`).
+- The current user must be a member of the card. If the card has no members, stop and ask the owner to assign it.
+  If it is assigned only to someone else, never take it: report it and stop. Never add or remove card members.
+
 ### Git
-- Main branch: `main`. No direct work on `main`.
+- Main branch: `main`. No direct work on `main`, no push to `main`, no merge into `main`.
 - Branch per card: `card/<CARD-ID>-<short-slug>` (e.g. `card/SBX-001-health-endpoint`), written in the card.
 - Commit message: `<CARD-ID>: <imperative summary>`.
-- No `git push` and no merge without the owner's explicit approval.
-- Card branch base: `main`. If a dependency card is `Done` but not merged yet, branch from that dependency branch's
-  last commit; the ceo names the base commit in the dev brief and on the card. Merge in dependency order.
+- Before starting any card: `git switch main` and `git pull --ff-only origin main` with a clean working tree. If the pull
+  is not a fast-forward, stop and ask the owner.
+- Card branch base: the updated `main`. If a dependency card is `Done` but its PR is not merged yet, branch from that
+  dependency branch's last commit; the ceo names the base commit in the dev brief and on the card, and the PR
+  description says which PR must be merged first.
 - Parallel devs: the first dev works in the repo root; each additional parallel dev works in a worktree the ceo creates:
   `git worktree add .claude/worktrees/<CARD-ID> -b <branch> <base>` (`.claude/worktrees/` is git-ignored).
-  After the merge the ceo removes it from the repo root: `git worktree remove .claude/worktrees/<CARD-ID>`, never from a shell inside it.
-- Merge (owner approval only): `git merge --ff-only <branch>`; if that fails, `git merge --no-ff -m "<CARD-ID>: Merge <summary> into main"`.
-  After every merge run Test all and Build all on `main` and report the real output.
-- `package-lock.json`: only a card that adds or removes a dependency changes it. On a merge conflict in it:
-  `git checkout --ours package-lock.json`, `npm install`, then Test all and Build all; commit the merge only if both pass.
-- Process changes (agent files, CLAUDE.md, settings): branch `process-<slug>`, commit prefix `PROCESS:`.
+- Push and PR (only after the card is `Done` and the owner approves in chat):
+  1. `git fetch origin`. If `origin/main` is not an ancestor of the branch (`git merge-base --is-ancestor origin/main <branch>`),
+     rebase: `git rebase origin/main`. On a conflict other than `package-lock.json`, run `git rebase --abort` and stop
+     for the owner. After a rebase, re-run Test all and Build all (plus the Android commands for an Android card)
+     and keep the real output.
+  2. Push the card branch only: `git push -u origin <branch>`; after a rebase `git push --force-with-lease origin <branch>`.
+     Never push or force-push to `main`.
+  3. `gh pr create --base main --head <branch> --title "<CARD-ID> <card title>" --body-file <file>` with the PR
+     description below. Write the PR URL in the card's `**PR:**` field and comment it on the card.
+- PR description:
+  ```
+  Trello card: <card URL>
+  Spec/ADRs: <paths from the card>
+  Depends on: <PR URLs that must be merged first | none>
+  Summary: <what the card delivers, 1-3 lines>
+  ## Test and build output (<commit SHA>)
+  <real output of Test all, Build all, and the Android commands for an Android card: at least the last 15 lines of each, with exit status>
+  ```
+- After the PR is merged by a human (confirm with `gh pr view <branch> --json state`, state `MERGED`):
+  `git switch main`, `git pull --ff-only origin main`, remove the card's worktree if one exists
+  (`git worktree remove .claude/worktrees/<CARD-ID>` from the repo root, never from a shell inside it), then
+  `git branch -d <branch>`. If Git refuses because the PR was squash- or rebase-merged, ask the owner before `git branch -D`.
+- `package-lock.json`: only a card that adds or removes a dependency changes it. On a rebase conflict in it:
+  `git checkout --ours package-lock.json` (during a rebase this is `origin/main`'s version), `npm install`,
+  `git add package-lock.json`, `git rebase --continue`, then Test all and Build all.
+- Process changes (agent files, CLAUDE.md, settings): branch `process-<slug>`, commit prefix `PROCESS:`. They follow
+  the same push and PR flow; the PR contains the output of Test all, Build all and Test hooks.
 
 ---
 
@@ -97,6 +134,7 @@ Environment variables: see `.env.example`. Never commit `.env`.
 6. Nobody archives or deletes cards without the owner's approval (enforced by `.claude/hooks/trello-guard.mjs`).
 7. Order: Approved spec → Accepted ADRs → contract → cards. No contract change and no cards while any ADR the spec relies on is `Proposed`.
 8. REPORT comments are checked before posting by `.claude/hooks/report-guard.mjs`: dev `DONE`, qa `PASS` and cto `APPROVED` are rejected without the required output blocks and `Dev REPORT check` line.
+9. Only cards assigned to the current Trello user are run, and nothing reaches `main` except through a pull request merged by a human (Project Config > Card ownership, Git).
 
 ## Card Template
 Every card description follows this template:
@@ -118,9 +156,10 @@ Every card description follows this template:
 |---------|--------------|-----------------|
 | `/idea <description>` | pm writes Draft spec → ceo shows open questions → (approval) → cto proposes ADRs → (approval) → cto writes contract and Backlog cards → ceo shows board | after Draft, after ADRs, at the end |
 | `/adopt` | pm + cto read existing specs, ADRs, board → `docs/reports/adoption-report.md`. No existing document is changed | at the end |
-| `/run-card <ID>` | pm (criteria) → dev → qa → cto review → pm (spec check) → Done | at any decision, at the end |
+| `/run-card <ID>` | check assignee + pull main → pm (criteria) → dev → qa → cto review → pm (spec check) → Done → (approval) push + PR | at any decision, at the end |
 | `/standup` | ceo reports Done / In Progress / Blocked / awaiting owner decision | at the end |
 
 ## Card Lifecycle
 `Backlog` → (pm fills AC checklist, comments `READY`) → `Ready` → (ceo dispatches dev) → `In Progress` → (dev REPORT `DONE`) → `Code Review & Test` → (qa `PASS` + cto `APPROVED` + pm `SPEC OK`) → `Done`.
 Any `BLOCKED` comment → ceo moves the card to `Blocked` and asks the owner. qa `FAIL` or cto `CHANGES REQUESTED` → back to `In Progress`.
+`Done` → (owner approves) → ceo pushes the branch and opens a PR → the other partner approves and merges on GitHub → ceo pulls `main` and deletes the local branch.

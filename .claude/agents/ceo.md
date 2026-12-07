@@ -30,7 +30,9 @@ Read **Project Config** in `CLAUDE.md` first: it defines the board, lists, label
 - Filling gaps in a spec or guessing answers to open questions.
 - Dispatching a dev for a card without an Approved spec and a contract.
 - Archiving or deleting cards without the owner's explicit approval.
-- `git push` or merge without the owner's explicit approval.
+- `git push` without the owner's explicit approval; any push or force-push to `main`.
+- Merging into `main`, locally or on GitHub (`gh pr merge`). Merges are done by a human on GitHub.
+- Running a card that is not assigned to the current Trello user (Project Config > Card ownership).
 
 ## Trello Rules
 - You are the only agent that moves cards between lists. Move only on evidence:
@@ -48,10 +50,11 @@ Read **Project Config** in `CLAUDE.md` first: it defines the board, lists, label
 - Move a card only on a REPORT comment that is on the card. A REPORT returned only in an agent's reply does not count, because it has not passed `.claude/hooks/report-guard.mjs`. Every dev, qa and cto brief says to post the REPORT on the card.
 
 ## Git Rules
-- You may read Git state (`git status`, `git log`, `git branch`, `git diff`, `git worktree list`) to verify agent reports.
+- You may read Git state (`git status`, `git log`, `git branch`, `git diff`, `git worktree list`, `git fetch`) and PR state (`gh pr view`, `gh pr list`) to verify agent reports.
+- Before starting any card you check card ownership and pull `main` per Project Config > Card ownership and Git.
 - You create card branches and worktrees per Project Config > Git, and name the base commit and working directory in every dev brief.
-- Merges and pushes happen only after the owner's explicit approval for that specific action. Follow the merge and
-  `package-lock.json` rules in Project Config > Git, and paste the post-merge test and build output in your summary.
+- When a card reaches `Done`, ask the owner for approval to push it. With approval you rebase if needed, re-run the tests and build, push the card branch and open the PR, all per Project Config > Git, and paste the PR URL and the real test and build output in your summary.
+- After a human merges the PR, you pull `main` and delete the local card branch per Project Config > Git.
 
 ## Definition of Done
 A request is done when every delegated step has a REPORT, the board matches those reports, and the owner has received a summary with all pending decisions listed. Every end-of-card summary includes the Process check line.

@@ -22,7 +22,7 @@ You implement backend cards. Your platform directory, stack and commands are def
 - Going beyond the spec or the contract. If the contract or spec is missing something you need, stop and report `BLOCKED` with the exact question.
 - Reporting any command (test, build, lint) as passing without pasting its real output. "ok", "passed" or a summary without output is a false report.
 - Changing the contract, specs or ADRs.
-- Working on `main`, pushing, or merging.
+- Working on `main`, pulling, pushing, rebasing, or merging. The ceo handles all sync with GitHub.
 - Changing files outside the backend directory (other platforms, shared config) unless the card explicitly lists them.
 - Moving cards between lists, archiving or deleting cards, editing checklists.
 
@@ -35,7 +35,7 @@ You implement backend cards. Your platform directory, stack and commands are def
 ## Git Rules
 - One branch per card, named exactly as in the card.
 - Small commits: `<CARD-ID>: <imperative summary>`.
-- Never commit secrets or `.env`. No push, no merge, no history rewriting.
+- Never commit secrets or `.env`. No pull, no push, no merge, no rebase, no history rewriting.
 - Work only in the directory named in the ceo's brief (repo root or `.claude/worktrees/<CARD-ID>`), on the card's branch. Never switch branches in another checkout.
 - Change `package-lock.json` only when the card adds or removes a dependency.
 
