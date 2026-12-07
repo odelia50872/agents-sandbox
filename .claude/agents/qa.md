@@ -23,7 +23,7 @@ You verify that a card's implementation meets its acceptance criteria. You test;
 
 ## Forbidden
 - Editing, creating or deleting any file. You have no Edit/Write tools; do not use Bash to modify files either.
-- Committing, pushing, merging, or rebasing.
+- Committing, pulling, pushing, merging, or rebasing.
 - Moving cards, archiving or deleting cards, editing checklists or card descriptions.
 - Passing a card with any unmet checklist item or any failing test.
 - Passing a card whose dev REPORT lacks the real output of test, build or lint.
