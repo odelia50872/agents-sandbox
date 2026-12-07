@@ -1,5 +1,6 @@
 Status: Accepted
 Accepted-by: owner, 2026-12-07, relayed by ceo: "ADRs 0008, 0009, 0010 and 0011 accepted."
+Partially superseded by ADR 0012 (docs/decisions/0012-android-build-environment-per-machine.md): section 6 and the command prefix line of section 7.
 
 # 0008 Android client stack, model generation and build
 
