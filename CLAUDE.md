@@ -17,13 +17,14 @@ Agent files are generic. Everything project-specific lives in **Project Config**
 ### Stack
 - Backend: Node.js + TypeScript + Fastify + MongoDB (Mongoose). Tests: Vitest.
 - Web: React + TypeScript (Vite).
-- Android: not used in this project.
+- Android: Kotlin + Jetpack Compose, Gradle build in `android/` (models and API interface generated from `contracts/openapi.yaml`). Tests on the JVM: JUnit + MockWebServer + Robolectric. See ADRs 0008-0011 (`docs/decisions/0008-android-stack-and-build.md`, `0009-android-server-address-and-cleartext.md`, `0010-android-app-architecture-and-navigation.md`, `0011-android-test-strategy.md`).
 
 ### Repository Layout (npm workspaces)
 | Path | Purpose | Owner agent |
 |------|---------|-------------|
 | `backend/` | API server | backend-dev |
 | `web/` | Web client | web-dev |
+| `android/` | Android client (Gradle project, not an npm workspace) | android-dev |
 | `contracts/openapi.yaml` | API contract (REST, base path `/api/v1`) | cto |
 | `docs/specs/` | Feature specs (`NNNN-title.md`) | pm |
 | `docs/decisions/` | ADRs (`NNNN-title.md`) | cto |
@@ -34,7 +35,7 @@ Agent files are generic. Everything project-specific lives in **Project Config**
 |----------|-----------|-------|--------|
 | backend | `backend/` | backend-dev | yes |
 | web | `web/` | web-dev | yes |
-| android | — | android-dev | no |
+| android | `android/` | android-dev | yes |
 
 ### Commands
 | Purpose | Command |
@@ -48,6 +49,16 @@ Agent files are generic. Everything project-specific lives in **Project Config**
 | Run web (dev) | `npm run dev -w web` |
 | Lint contract | `npx @redocly/cli lint contracts/openapi.yaml` |
 | Test hooks | `node --test .claude/hooks/report-guard.test.mjs` |
+| Android: generate models and API interface | `android/gradlew -p android :app:openApiGenerate` |
+| Android: build (debug APK) | `android/gradlew -p android :app:assembleDebug` |
+| Android: unit and Compose tests (JVM) | `android/gradlew -p android :app:testDebugUnitTest` |
+| Android: start emulator (manual, AND-12 only) | `"$ANDROID_HOME/emulator/emulator" -avd Medium_Phone_API_37.0` |
+| Android: install on running emulator | `android/gradlew -p android :app:installDebug` |
+| Android: launch app | `"$ANDROID_HOME/platform-tools/adb" shell am start -n com.sbx.notes/.MainActivity` |
+
+Android commands run from the repository root in Git Bash and need `JAVA_HOME` and `ANDROID_HOME`, which the agent shell does not inherit.
+Prefix every Android command with: `export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr" ANDROID_HOME="/c/Users/odeli/AppData/Local/Android/Sdk" &&` (ADR 0008).
+Root `npm test` and `npm run build` do not include Android; run the Android commands separately.
 
 Environment variables: see `.env.example`. Never commit `.env`.
 
